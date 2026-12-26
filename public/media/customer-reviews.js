@@ -93,8 +93,14 @@
         credentials: "include",
         headers: { Accept: "application/json" },
       });
+      const result = await response.json().catch(() => ({}));
+      if (result.code === "not_configured") {
+        // No reviews database yet: leave the section out rather than show an error.
+        section.style.display = "none";
+        document.querySelector("[data-review-links]")?.remove();
+        return;
+      }
       if (!response.ok) throw new Error("We couldn't load customer reviews just now.");
-      const result = await response.json();
       const reviews = Array.isArray(result.reviews) ? result.reviews : [];
       const count = Number(result.summary?.count) || 0;
       const average = Number(result.summary?.average);

@@ -21,8 +21,8 @@ function configured(keys, message = "Payments are not configured yet. Please ord
 }
 
 const paystack = configured(["PAYSTACK_SECRET_KEY"]);
-const reviewsConfigured = configured(["DATABASE_URL"], "Reviews are temporarily unavailable. Please try again.");
-app.use("/api/reviews", reviewsConfigured);
+app.use("/api/reviews", (req, res, next) => process.env.DATABASE_URL ? next()
+  : res.status(503).json({ error: "Reviews are not set up yet.", code: "not_configured" }));
 app.use("/api", require("./routes/reviews").createReviewRouter());
 app.get("/api/currency", require("./routes/currency"));
 app.post(
@@ -33,7 +33,9 @@ app.post(
 app.get("/api/verify", paystack, require("./routes/verify"));
 app.post(
   "/api/webhook",
-  configured(["PAYSTACK_SECRET_KEY", "DATABASE_URL"], "Payment or order storage is not configured."),
+  paystack,
+  (req, res, next) => process.env.DATABASE_URL || (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY)
+    ? next() : res.status(503).json({ error: "Order storage is not configured." }),
   require("./routes/webhook")
 );
 

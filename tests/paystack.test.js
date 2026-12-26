@@ -157,3 +157,31 @@ test("non-payment event is acknowledged without creating an order", async () => 
   await webhook(eventRequest({ event: "customeridentification.success" }), res);
   assert.equal(res.statusCode, 200);
 });
+
+test("orders go to the previous Supabase project only while DATABASE_URL is missing", async () => {
+  const saved = { ...process.env };
+  const sent = [];
+  let queries = 0;
+  global.fetch = async (url, options) => { sent.push([url, JSON.parse(options.body)]); return { ok: sent.length === 1, status: 500 }; };
+  db.query = async () => { queries++; return { rows: [] }; };
+  try {
+    delete process.env.DATABASE_URL;
+    process.env.SUPABASE_URL = "https://db.example/";
+    process.env.SUPABASE_SERVICE_KEY = "fake";
+    const first = response(); await webhook(eventRequest(payment()), first);
+    assert.equal(first.statusCode, 200);
+    assert.equal(sent[0][0], "https://db.example/rest/v1/orders?on_conflict=reference");
+    assert.equal(sent[0][1].reference, "LYTESTREFERENCE");
+    assert.equal(sent[0][1].amount_kes, 1234);
+    const failed = response(); await webhook(eventRequest(payment()), failed);
+    assert.equal(failed.statusCode, 500);
+    process.env.DATABASE_URL = "postgres://unused";
+    const third = response(); await webhook(eventRequest(payment()), third);
+    assert.equal(third.statusCode, 200);
+    assert.equal(queries, 1); assert.equal(sent.length, 2);
+  } finally {
+    for (const key of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_SERVICE_KEY"]) {
+      if (saved[key] === undefined) delete process.env[key]; else process.env[key] = saved[key];
+    }
+  }
+});

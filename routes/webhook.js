@@ -1,6 +1,40 @@
 const crypto = require("crypto");
 const db = require("../db");
 
+async function saveOrder(order) {
+  // Until DATABASE_URL is set, keep using the Supabase project the shop had before.
+  if (!process.env.DATABASE_URL && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY) {
+    const key = process.env.SUPABASE_SERVICE_KEY;
+    const response = await fetch(process.env.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/orders?on_conflict=reference", {
+      method: "POST",
+      signal: AbortSignal.timeout(15000),
+      headers: {
+        apikey: key,
+        Authorization: "Bearer " + key,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal",
+      },
+      body: JSON.stringify({ ...order, status: "paid" }),
+    });
+    if (!response.ok) throw new Error("Supabase returned " + response.status);
+    return;
+  }
+  await db.query(
+    `INSERT INTO public.orders
+      (reference, name, email, phone, address, items, amount_kes, status)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, 'paid')
+     ON CONFLICT (reference) DO UPDATE SET
+      name = EXCLUDED.name,
+      email = EXCLUDED.email,
+      phone = EXCLUDED.phone,
+      address = EXCLUDED.address,
+      items = EXCLUDED.items,
+      amount_kes = EXCLUDED.amount_kes,
+      status = EXCLUDED.status`,
+    [order.reference, order.name, order.email, order.phone, order.address, order.items, order.amount_kes]
+  );
+}
+
 // Paystack calls this when a payment succeeds, even if the customer closes the page.
 module.exports = async (req, res) => {
   const signature = req.headers["x-paystack-signature"];
@@ -23,31 +57,18 @@ module.exports = async (req, res) => {
     }
     const m = t.metadata && typeof t.metadata === "object" ? t.metadata : {};
     try {
-      await db.query(
-        `INSERT INTO public.orders
-          (reference, name, email, phone, address, items, amount_kes, status)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, 'paid')
-         ON CONFLICT (reference) DO UPDATE SET
-          name = EXCLUDED.name,
-          email = EXCLUDED.email,
-          phone = EXCLUDED.phone,
-          address = EXCLUDED.address,
-          items = EXCLUDED.items,
-          amount_kes = EXCLUDED.amount_kes,
-          status = EXCLUDED.status`,
-        [
-          t.reference,
-          m.name,
-          t.customer && t.customer.email,
-          m.phone,
-          m.address,
-          m.items,
-          t.amount / 100,
-        ]
-      );
+      await saveOrder({
+        reference: t.reference,
+        name: m.name,
+        email: t.customer && t.customer.email,
+        phone: m.phone,
+        address: m.address,
+        items: m.items,
+        amount_kes: t.amount / 100,
+      });
     } catch (error) {
       // A non-2xx response tells Paystack to retry delivery.
-      console.error("Order insert failed:", error.code || error.name);
+      console.error("Order insert failed:", error.code || error.message);
       return res.status(500).end();
     }
   }
