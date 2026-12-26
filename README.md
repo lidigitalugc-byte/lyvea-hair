@@ -19,7 +19,7 @@ Prices live in both `public/index.html` / `public/media/pricing.js` and
 | Name | What it is |
 | --- | --- |
 | `PAYSTACK_SECRET_KEY` | From Paystack. Use the test key first, the live key only at switch-over. |
-| `SITE_URL` | The public address, for example `https://your-site.vercel.app`, no trailing slash. |
+| `SITE_URL` | `https://www.lyveahair.co.ke`, with `www` and no trailing slash. The Paystack webhook must use the same address, because the version without `www` redirects. |
 | `DATABASE_URL` | Added by Vercel when a Neon Postgres database is connected. |
 
 Never commit real keys. After changing a setting, redeploy.
