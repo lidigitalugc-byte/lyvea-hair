@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 72" role="img" aria-label="Lyvea Hair">
+  <rect width="260" height="72" fill="#f5f1e9"/>
+  <path d="M17 17v37h26v-5H23V17z" fill="#33473d"/>
+  <path d="M47 27h6l9 15 9-15h6L64 47v7h-5v-7z" fill="#33473d"/>
+  <path d="M82 27h5l8 21 8-21h5L97 54h-5z" fill="#33473d"/>
+  <text x="117" y="42" fill="#33473d" font-family="Georgia,serif" font-size="25" letter-spacing="1">LYVEA</text>
+  <text x="119" y="57" fill="#a87942" font-family="Arial,sans-serif" font-size="8" letter-spacing="4">HAIR</text>
+</svg>

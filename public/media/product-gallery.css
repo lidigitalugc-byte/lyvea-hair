@@ -1,0 +1,204 @@
+.lyvea-gallery {
+  width: 100%;
+  margin: 0;
+}
+
+.lyvea-gallery__open {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #ebe7df;
+  color: var(--ink);
+  cursor: zoom-in;
+  text-align: left;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.lyvea-gallery__open:hover {
+  border: 0;
+  background: #ebe7df;
+  transform: none;
+}
+
+.card .lyvea-gallery__open > img.lyvea-gallery__image {
+  display: block;
+  width: 100%;
+  margin: 0;
+  object-fit: cover;
+  object-position: var(--crop-position, 50% 50%);
+  transform-origin: var(--crop-position, 50% 50%);
+  transition: transform .3s ease;
+}
+
+.card .lyvea-gallery__open > img:not([data-view="original"]),
+.lyvea-gallery__thumb img:not([data-view="original"]) {
+  object-fit: contain;
+  transform: none;
+  background: var(--surface);
+}
+
+.lyvea-gallery__reference-note {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.lyvea-gallery__open-label {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 1;
+  padding: 6px 9px;
+  color: #f5f1e9;
+  background: rgba(40, 56, 47, .88);
+  font: 500 9px/1.2 var(--font-body);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.lyvea-gallery__thumbs {
+  display: flex;
+  gap: 7px;
+  padding: 9px 0 2px;
+}
+
+.lyvea-gallery__thumb {
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 5px;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  text-align: left;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: border-color .2s ease, opacity .2s ease;
+}
+
+.lyvea-gallery__thumb:hover {
+  border-color: var(--gold);
+  background: var(--surface);
+  transform: none;
+}
+
+.lyvea-gallery__thumb[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.lyvea-gallery__thumb img {
+  display: block;
+  width: 100%;
+  height: 54px;
+  object-fit: cover;
+  object-position: var(--crop-position, 50% 50%);
+  transform-origin: var(--crop-position, 50% 50%);
+}
+
+.lyvea-gallery__thumb span {
+  display: block;
+  min-height: 24px;
+  font: 500 8px/1.25 var(--font-body);
+  letter-spacing: .035em;
+}
+
+.lyvea-gallery__thumb .lyvea-gallery__thumb-frame {
+  min-height: 0;
+  height: 54px;
+  overflow: hidden;
+}
+
+.lyvea-gallery__thumb .lyvea-gallery__thumb-frame img {
+  height: 100%;
+}
+
+.lyvea-gallery-dialog {
+  width: min(900px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(92dvh, 980px);
+  padding: clamp(16px, 3vw, 30px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--bg);
+  box-shadow: 0 24px 90px rgba(28, 33, 28, .28);
+}
+
+.lyvea-gallery-dialog::backdrop {
+  background: rgba(28, 35, 29, .78);
+  backdrop-filter: blur(5px);
+}
+
+.lyvea-gallery-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.lyvea-gallery-dialog__head .eyebrow { margin-bottom: 4px; }
+.lyvea-gallery-dialog__head h2 { margin: 0; font-size: clamp(24px, 4vw, 38px); }
+.lyvea-gallery-dialog__close { flex: 0 0 auto; }
+
+.lyvea-gallery-dialog__figure {
+  display: grid;
+  min-height: 220px;
+  height: min(62dvh, 620px);
+  margin: 0;
+  place-items: center;
+  overflow: hidden;
+  background: #e8e2d6;
+}
+
+.lyvea-gallery-dialog__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: var(--crop-position, 50% 50%);
+  transform-origin: var(--crop-position, 50% 50%);
+}
+
+.lyvea-gallery-dialog__caption {
+  position: absolute;
+  left: -10000px;
+}
+
+.lyvea-gallery-dialog__thumbs { max-width: 520px; margin-inline: auto; }
+.lyvea-gallery-dialog__thumbs .lyvea-gallery__thumb img { height: 68px; }
+.lyvea-gallery-dialog__note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .lyvea-gallery-dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: 14px;
+  }
+
+  .lyvea-gallery-dialog__figure { height: min(58dvh, 560px); }
+  .lyvea-gallery__thumbs { gap: 5px; }
+  .lyvea-gallery__thumb { padding: 3px; }
+  .lyvea-gallery__thumb img { height: 48px; }
+  .lyvea-gallery__thumb span { font-size: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lyvea-gallery__open > img { transition: none; }
+}

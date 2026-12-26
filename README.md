@@ -1,21 +1,51 @@
-# Lyvea Hair with Paystack
+# Lyvea Hair
 
-1. Create a Paystack account for Kenya (KES). In Settings > API Keys copy your TEST secret key. Turn on M-Pesa and card under Payment Channels.
-2. Put this folder on GitHub, then import it into Vercel (free). Nothing to build.
-3. In Vercel > Settings > Environment Variables add PAYSTACK_SECRET_KEY and SITE_URL (your site address, no trailing slash). Redeploy.
-4. In Paystack > Settings > API Keys set the Webhook URL to https://YOUR-SITE/api/webhook
-5. Supabase: create a free project. Open SQL Editor, paste the contents of supabase.sql and run it. Then in Settings > API copy the Project URL and the service_role key into Vercel as SUPABASE_URL and SUPABASE_SERVICE_KEY, and redeploy. Never put the service_role key in index.html.
-6. Place a test order. Paid orders appear in Supabase > Table Editor > orders. When it works, finish Paystack's business verification, swap in the LIVE secret key (sk_live_...) and redeploy.
-7. Optional: connect your domain (for example lyveahair.com) in Vercel.
+The Lyvea Hair shop: a storefront, Paystack checkout, paid-order storage and
+customer reviews. Hosted on Vercel from this repository. Every push to `main`
+goes live, and every other branch gets its own preview address.
 
-Prices: if you change a price in index.html, change it in api/_catalog.js too. The server uses its own copy.
+## What is where
 
+- `public/index.html` and `public/media/`: the shop customers see.
+- `server.js` and `routes/`: checkout, payment confirmation, reviews, currency.
+- `schema/schema.sql`: the database tables.
+- `docs/shop-rules.md`: decisions about prices, images, currency and reviews.
 
-## GO LIVE CHECKLIST
-1. Paystack account activated (Compliance tab complete) and M-Pesa and card channels switched on.
-2. Vercel > Settings > Environment Variables: set PAYSTACK_SECRET_KEY to your sk_live_ key (not sk_test_), SITE_URL to https://yourdomain.com (no slash), and the two Supabase values.
-3. Redeploy (Deployments > the three dots > Redeploy) so the new values are used.
-4. Paystack > Settings > API Keys & Webhooks, LIVE mode: set Webhook URL to https://yourdomain.com/api/webhook
-5. Make one small real purchase (the cheapest bundle). Check: Paystack Transactions shows it, Supabase orders has the row, you land back on the site with "Payment received".
-6. Test "Outside Kenya" at checkout: it must go to WhatsApp with no payment.
-7. Keep prices in sync: index.html and api/_catalog.js.
+Prices live in both `public/index.html` / `public/media/pricing.js` and
+`routes/_catalog.js`. Keep them in step.
+
+## Settings (Vercel > Project > Settings > Environment Variables)
+
+| Name | What it is |
+| --- | --- |
+| `PAYSTACK_SECRET_KEY` | From Paystack. Use the test key first, the live key only at switch-over. |
+| `SITE_URL` | The public address, for example `https://your-site.vercel.app`, no trailing slash. |
+| `DATABASE_URL` | Added by Vercel when a Neon Postgres database is connected. |
+
+Never commit real keys. After changing a setting, redeploy.
+
+## First deployment
+
+1. In Vercel, import this repository and deploy. The build settings come from
+   `vercel.json`. The shop opens; checkout says it is not configured yet.
+2. Connect a Neon Postgres database under Storage, then run
+   `schema/schema.sql` once in Neon's SQL Editor. If you are moving existing
+   orders and reviews, restore the export instead of running that file.
+3. Add the settings above, with Paystack's **test** key, and redeploy.
+4. In Paystack test mode, set the webhook to `<SITE_URL>/api/webhook`.
+5. Place a test order and check that it appears in the `orders` table.
+6. To switch over: copy the latest orders, change to the live key, set
+   `SITE_URL` and Paystack's live webhook to the real domain, then point the
+   domain at Vercel.
+
+## Customer reviews
+
+Reviews appear on the site as soon as they are submitted. To hide one, open the
+`customer_reviews` table in Neon and change its `status` to `rejected`. Reviews
+copied over as `pending` stay hidden until their `status` is `approved` and
+`moderated_at` has a date.
+
+## Run it on a computer
+
+Node.js 22: `npm ci`, then `npm start`, then open http://localhost:5000.
+Run the automated checks with `npm test`.
